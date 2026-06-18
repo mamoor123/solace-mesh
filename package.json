@@ -1,0 +1,33 @@
+{
+  "name": "solace-mesh",
+  "version": "1.0.0",
+  "description": "Local-first, P2P AI assistant with offline capabilities and Tether USDT payments.",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "ts-node src/index.ts",
+    "test:local": "ts-node test/localRAG.test.ts",
+    "test:p2p": "ts-node test/p2pDelegation.test.ts",
+    "test:wallet": "ts-node test/walletService.test.ts",
+    "verify": "ts-node test/verifyAll.ts"
+  },
+  "keywords": [
+    "qvac",
+    "wdk",
+    "tether",
+    "edge-ai",
+    "p2p"
+  ],
+  "author": "",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@qvac/sdk": "^0.13.2",
+    "@tetherto/wdk": "1.0.0-beta.11",
+    "dotenv": "^16.4.5"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.24",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.3.3"
+  }
+}

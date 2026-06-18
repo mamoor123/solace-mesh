@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solace Mesh Dashboard | Local P2P Agentic RAG</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-dark: #0a0a0f;
+      --panel-bg: rgba(20, 20, 35, 0.45);
+      --panel-border: rgba(255, 255, 255, 0.08);
+      --accent-purple: #8b5cf6;
+      --accent-teal: #14b8a6;
+      --accent-red: #ef4444;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --text-glow: 0 0 15px rgba(139, 92, 246, 0.45);
+      --teal-glow: 0 0 15px rgba(20, 184, 166, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(139, 92, 246, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(20, 184, 166, 0.08) 0%, transparent 40%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    header {
+      padding: 1.5rem 2.5rem;
+      border-bottom: 1px solid var(--panel-border);
+      backdrop-filter: blur(12px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-logo {
+      width: 2.25rem;
+      height: 2.25rem;
+      background: linear-gradient(135deg, var(--accent-purple), var(--accent-teal));
+      border-radius: 50%;
+      box-shadow: var(--text-glow);
+    }
+
+    .brand h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      background: linear-gradient(to right, #ffffff, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .badge-qvac {
+      background: rgba(139, 92, 246, 0.15);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      color: #c084fc;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 1.5rem;
+      padding: 1.5rem 2.5rem;
+      max-width: 1600px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      backdrop-filter: blur(16px);
+      padding: 1.5rem;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .panel:hover {
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .panel-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      padding-bottom: 0.5rem;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .stat-label {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .stat-value {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .progress-container {
+      margin-top: 0.5rem;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 9999px;
+      height: 6px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(to right, var(--accent-purple), var(--accent-teal));
+      border-radius: 9999px;
+      width: 0%;
+      transition: width 0.5s ease-in-out;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border-radius: 12px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-purple), #7c3aed);
+      color: #fff;
+      box-shadow: var(--text-glow);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 20px rgba(139, 92, 246, 0.6);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .status-indicator {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 0.5rem;
+    }
+
+    .status-active {
+      background-color: var(--accent-teal);
+      box-shadow: var(--teal-glow);
+    }
+
+    .status-inactive {
+      background-color: var(--accent-red);
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+    }
+
+    /* System logs console style */
+    .console-box {
+      background: rgba(5, 5, 10, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.75rem;
+      padding: 0.75rem;
+      height: 200px;
+      overflow-y: auto;
+      color: #a78bfa;
+      line-height: 1.4;
+    }
+
+    /* Content Area styles */
+    .content-area {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      height: calc(100vh - 120px);
+    }
+
+    /* Top dashboard grid */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+
+    .card-wallet {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-wallet::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 150px;
+      height: 150px;
+      background: radial-gradient(circle, rgba(20, 184, 166, 0.15) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    .wallet-amount {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #fff;
+      margin-top: 0.5rem;
+    }
+
+    .wallet-symbol {
+      color: var(--accent-teal);
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .wallet-address {
+      font-family: monospace;
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      margin-top: 0.75rem;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 0.35rem 0.5rem;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      overflow-x: auto;
+    }
+
+    /* Chat console styles */
+    .chat-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .chat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .mode-selector {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 0.35rem 0.75rem;
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 0.85rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      padding-right: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .msg {
+      max-width: 80%;
+      padding: 1rem 1.25rem;
+      border-radius: 16px;
+      line-height: 1.5;
+      font-size: 0.95rem;
+      position: relative;
+    }
+
+    .msg-user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.25) 0%, rgba(139, 92, 246, 0.1) 100%);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg-bot {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg-meta {
+      margin-top: 0.75rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      padding-top: 0.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .meta-tag {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    .meta-tag-payment {
+      background: rgba(20, 184, 166, 0.1);
+      border-color: rgba(20, 184, 166, 0.2);
+      color: #2dd4bf;
+    }
+
+    .chat-input-area {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .chat-input {
+      flex: 1;
+      background: rgba(5, 5, 10, 0.6);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 0.85rem 1.25rem;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .chat-input:focus {
+      border-color: var(--accent-purple);
+      box-shadow: 0 0 10px rgba(139, 92, 246, 0.25);
+    }
+
+    /* Scrollbar designs */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-logo"></div>
+      <h1>Solace Mesh</h1>
+      <span class="badge-qvac">P2P Edge AI</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 1rem;">
+      <span id="daemon-status" style="font-size: 0.85rem; color: var(--text-muted);">
+        <span class="status-indicator status-active"></span>Local QVAC Node
+      </span>
+    </div>
+  </header>
+
+  <main>
+    <!-- Left sidebar containing status and logs -->
+    <div class="sidebar">
+      <!-- Node Activation Panel -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>Worker Mode</span>
+          <span id="worker-status-badge" class="badge-qvac" style="background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.3); color: #f87171;">OFFLINE</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Hyperswarm DHT Worker</span>
+          <span class="stat-value" id="worker-status-text">Inactive</span>
+        </div>
+        <button id="toggle-worker-btn" class="btn btn-primary" style="margin-top: 1rem;">
+          Activate Worker Node
+        </button>
+      </div>
+
+      <!-- Models download progress panel -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>Local GGUF Models</span>
+          <span id="model-ready-badge" class="badge-qvac" style="background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.3); color: #f87171;">Downloading</span>
+        </div>
+        <div class="stat-row" style="margin-top: 0.5rem;">
+          <span class="stat-label">Embedding Gemma 300M</span>
+          <span class="stat-value" id="embed-percent">0%</span>
+        </div>
+        <div class="progress-container">
+          <div class="progress-bar" id="embed-bar"></div>
+        </div>
+
+        <div class="stat-row" style="margin-top: 1.25rem;">
+          <span class="stat-label">LLama-3.2-1B Instruct</span>
+          <span class="stat-value" id="llm-percent">0%</span>
+        </div>
+        <div class="progress-container">
+          <div class="progress-bar" id="llm-bar"></div>
+        </div>
+      </div>
+
+      <!-- System log Panel -->
+      <div class="panel" style="flex: 1; display: flex; flex-direction: column;">
+        <div class="panel-title">System Mesh Logs</div>
+        <div class="console-box" id="logs-console" style="flex: 1;">
+          Initializing console...
+        </div>
+      </div>
+    </div>
+
+    <!-- Main content container containing charts and chat -->
+    <div class="content-area">
+      <!-- Wallet statistics -->
+      <div class="dashboard-grid">
+        <!-- Client wallet -->
+        <div class="panel card-wallet">
+          <div class="stat-row">
+            <span class="stat-label">Client Wallet Account (Index 0)</span>
+            <span class="wallet-symbol">USDT</span>
+          </div>
+          <div class="wallet-amount" id="client-balance">0.00</div>
+          <div class="wallet-address" id="client-addr">mock_addr_loading...</div>
+        </div>
+
+        <!-- Worker wallet -->
+        <div class="panel card-wallet">
+          <div class="stat-row">
+            <span class="stat-label">Worker Wallet Account (Index 1)</span>
+            <span class="wallet-symbol">USDT</span>
+          </div>
+          <div class="wallet-amount" id="worker-balance">0.00</div>
+          <div class="wallet-address" id="worker-addr">mock_addr_loading...</div>
+        </div>
+
+        <!-- Network metadata -->
+        <div class="panel">
+          <div class="panel-title" style="margin-bottom: 0.5rem; border: none; padding: 0;">System Performance</div>
+          <div class="stat-row" style="margin-top: 0.75rem;">
+            <span class="stat-label">Active Swarm Peers</span>
+            <span class="stat-value" id="active-peers">0</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Computations Delegated</span>
+            <span class="stat-value" id="delegation-count">0</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Payment Token</span>
+            <span class="stat-value" style="color: var(--accent-teal);">USDT (WDK Mock)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RAG chat panel -->
+      <div class="panel chat-panel">
+        <div class="chat-header">
+          <span style="font-weight: 600; font-family: 'Outfit', sans-serif;">Mesh Assistant Console</span>
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <span style="font-size: 0.85rem; color: var(--text-muted);">Route:</span>
+            <select class="mode-selector" id="route-mode">
+              <option value="local">Local RAG Engine</option>
+              <option value="delegated">P2P Swarm Delegate</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Message logs container -->
+        <div class="chat-messages" id="chat-messages">
+          <div class="msg msg-bot">
+            Hello! I am your Solace Mesh assistant. 
+            I can ingest and query local-first RAG documents entirely on your laptop. 
+            You can also route queries over the secure P2P Hyperswarm network to delegate computation to worker peers, settled instantly in mock USDT micro-payments via Tether WDK!
+          </div>
+        </div>
+
+        <!-- Inputs -->
+        <div class="chat-input-area">
+          <input type="text" class="chat-input" id="chat-input" placeholder="Ask a question about local knowledge or peer data..." autofocus>
+          <button id="send-btn" class="btn btn-primary" style="width: auto; padding: 0 1.5rem;">Send</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Load script -->
+  <script src="/app.js"></script>
+</body>
+</html>
